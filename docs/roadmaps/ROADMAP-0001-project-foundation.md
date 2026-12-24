@@ -45,7 +45,7 @@ Establish the product requirements, ecosystem architecture, engineering standard
 | ID  | Milestone                                             | Dependencies                      | Status  |
 | --- | ----------------------------------------------------- | --------------------------------- | ------- |
 | M01 | [Product Requirements](#m01-product-requirements)     | Not applicable                    | Completed   |
-| M02 | [System Architecture](#m02-system-architecture)       | M01                               | Pending |
+| M02 | [System Architecture](#m02-system-architecture)       | M01                               | In Progress |
 | M03 | [Engineering Standards](#m03-engineering-standards)   | M02                               | Pending |
 | M04 | [Cargo Workspace Setup](#m04-cargo-workspace-setup)   | M02, M03                          | Pending |
 | M05 | [Development Tooling](#m05-development-tooling)       | M04                               | Pending |
@@ -104,7 +104,9 @@ Define the ecosystem boundaries and record the architectural decisions that guid
 
 #### Issues
 
-Pending creation through `plan`.
+- [POUCH-00002 — Establish Core Architectural Decisions](https://github.com/forgebyd-io/pouch/issues/2)
+- [POUCH-00003 — Establish Component Architectural Decisions](https://github.com/forgebyd-io/pouch/issues/3)
+- [POUCH-00004 — Establish Ecosystem Architecture](https://github.com/forgebyd-io/pouch/issues/4)
 
 ### M03: Engineering Standards
 
