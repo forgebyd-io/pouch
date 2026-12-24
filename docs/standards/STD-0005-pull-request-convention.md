@@ -1,0 +1,64 @@
+# STD-0005: Pull Request Convention
+
+| Metadata | Value |
+|---|---|
+| Status | Active |
+| Supersedes | None |
+| Superseded By | None |
+| Created At | 2026-12-23 |
+| Updated At | 2026-12-23 |
+
+## Overview
+
+Defines pull request titles, review evidence, and integration gates.
+
+## Goals
+
+Trace changes to authorized work and give reviewers consistent evidence for integration.
+
+## Non-Goals
+
+Issue intake, commit syntax, and release procedures.
+
+## Scope
+
+Pouch implementation and stable release pull requests.
+
+## Terminology
+
+Implementation review evaluates work before delivery. Final integration review evaluates merge readiness during `integrate`.
+
+## Standards
+
+Pull request titles MUST use the following format. The brackets around `!` indicate a conditional marker.
+
+```text
+[<ticket-id>] <type>(<scope>)[!]: <summary>
+```
+
+- Titles MUST use an actual identifier from [STD-0006](STD-0006-issue-convention.md), one type from [STD-0001](STD-0001-commit-convention.md) excluding `merge`, and one bare scope value from [STD-0003](STD-0003-label-convention.md). Put `!` after the scope for a breaking change and describe the impact in Breaking Changes.
+- Each implementation pull request MUST reference exactly one authorized implementation ticket, inherit its applicable labels, and use its assigned milestone under [STD-0004](STD-0004-milestone-convention.md). Follow [STD-0006](STD-0006-issue-convention.md) for references and closure.
+- Implementation pull requests MUST target `develop`. Stable release pull requests MUST target `main` from `develop`, following [STD-0002](STD-0002-branch-convention.md).
+- Authors MUST use the template matching the work type and preserve its section order and checklists. On GitHub, select it with the `template` query parameter using the filename.
+  - [Documentation](../../.github/PULL_REQUEST_TEMPLATE/documentation.md)
+  - [Feature](../../.github/PULL_REQUEST_TEMPLATE/feature.md)
+  - [Bug](../../.github/PULL_REQUEST_TEMPLATE/bug.md)
+  - [Maintenance](../../.github/PULL_REQUEST_TEMPLATE/maintenance.md)
+  - [Performance](../../.github/PULL_REQUEST_TEMPLATE/performance.md)
+- The `delivery` skill MUST create review-ready pull requests by default.
+- Follow the [established workflow](../../AGENTS.md). Before merging, `integrate` MUST verify satisfied acceptance criterions, passing validation, completed independent implementation review, DCO compliance, fulfilled documentation and changelog obligations, and resolution of blocking findings. Final integration review and recorded owner approval MUST be completed before merging and MUST remain integration gates outside the author checklist.
+- Integration MUST use the non-fast-forward merge commit convention in [STD-0001](STD-0001-commit-convention.md). Squash and rebase merging are prohibited.
+- The `integrate` skill MUST close the implementation ticket only after successful integration. The `cleanup` skill MUST delete successfully merged implementation branches.
+
+## Exceptions
+
+A draft MAY be used when early feedback is needed. All merge gates apply.
+
+## Enforcement
+
+During delivery, verify title, ticket, labels, milestone, branch routing, and template completeness. During integration, verify the required evidence and approval before merging and confirm successful integration before closing the ticket. During cleanup, verify the branch was successfully integrated before deletion.
+
+## References
+
+- [ADR-0005](../decisions/ADR-0005-pull-request-convention.md), governing decision.
+- [GitHub pull request templates](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository), template location and selection.
