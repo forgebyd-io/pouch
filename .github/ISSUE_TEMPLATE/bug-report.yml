@@ -1,0 +1,39 @@
+name: Bug report
+description: Report unexpected behavior in Pouch.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. [Report vulnerabilities privately](https://github.com/forgebyd-io/pouch/security/advisories/new) and omit sensitive details.
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include the Pouch version or revision and relevant platform or database details.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Describe the smallest set of steps that demonstrates the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Describe what happened. Remove sensitive details from any logs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Describe what you expected to happen.
+    validations:
+      required: true
+labels:
+  - "kind:report"
+  - "type:bug"
+  - "status:needs-triage"

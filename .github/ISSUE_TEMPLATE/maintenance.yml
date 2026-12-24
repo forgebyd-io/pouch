@@ -1,0 +1,30 @@
+name: Maintenance
+description: Report a maintenance need in the project.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. [Report vulnerabilities privately](https://github.com/forgebyd-io/pouch/security/advisories/new) and omit sensitive details.
+  - type: input
+    id: area
+    attributes:
+      label: Affected area
+      description: Identify the relevant crate, dependency, tooling, or repository area.
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: Maintenance need
+      description: Describe the issue and its impact on maintenance or contributors.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Describe what improvement you would like to see.
+labels:
+  - "kind:report"
+  - "type:maintenance"
+  - "status:needs-triage"

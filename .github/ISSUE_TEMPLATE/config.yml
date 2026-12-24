@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/forgebyd-io/pouch/security/advisories/new
+    about: Submit vulnerability details through GitHub private reporting.

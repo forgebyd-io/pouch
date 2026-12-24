@@ -1,0 +1,37 @@
+name: Performance report
+description: Report slowdowns or excessive resource use.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. [Report vulnerabilities privately](https://github.com/forgebyd-io/pouch/security/advisories/new) and omit sensitive details.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include the Pouch version or revision and relevant hardware, platform, or database details.
+    validations:
+      required: true
+  - type: textarea
+    id: workload
+    attributes:
+      label: Workload and measurement steps
+      description: Describe the workload and how you measured it.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed performance
+      description: Include available timings, throughput, or resource measurements with units.
+    validations:
+      required: true
+  - type: textarea
+    id: baseline
+    attributes:
+      label: Baseline or expected performance
+      description: Include any comparison with a previous version or another baseline.
+labels:
+  - "kind:report"
+  - "type:performance"
+  - "status:needs-triage"

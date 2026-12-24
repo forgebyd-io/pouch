@@ -1,0 +1,30 @@
+name: Feature request
+description: Request a new capability or enhancement.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. [Report vulnerabilities privately](https://github.com/forgebyd-io/pouch/security/advisories/new) and omit sensitive details.
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Problem and use case
+      description: Describe what you want to accomplish and what currently gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Describe the behavior that would meet your need.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds
+      description: Share any approaches you have tried.
+labels:
+  - "kind:report"
+  - "type:feature"
+  - "status:needs-triage"
