@@ -2,7 +2,7 @@
 
 | Metadata      | Value      |
 | ------------- | ---------- |
-| Status        | Proposed   |
+| Status        | Approved   |
 | Supersedes    | None       |
 | Superseded By | None       |
 | Created At    | 2026-12-24 |
