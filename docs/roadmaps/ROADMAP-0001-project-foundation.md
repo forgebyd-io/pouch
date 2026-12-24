@@ -44,7 +44,7 @@ Establish the product requirements, ecosystem architecture, engineering standard
 
 | ID  | Milestone                                             | Dependencies                      | Status  |
 | --- | ----------------------------------------------------- | --------------------------------- | ------- |
-| M01 | [Product Requirements](#m01-product-requirements)     | Not applicable                    | Pending |
+| M01 | [Product Requirements](#m01-product-requirements)     | Not applicable                    | In Progress |
 | M02 | [System Architecture](#m02-system-architecture)       | M01                               | Pending |
 | M03 | [Engineering Standards](#m03-engineering-standards)   | M02                               | Pending |
 | M04 | [Cargo Workspace Setup](#m04-cargo-workspace-setup)   | M02, M03                          | Pending |
@@ -70,7 +70,7 @@ Define the product outcomes and constraints that guide ecosystem design.
 
 #### Issues
 
-Pending creation through `plan`.
+- [POUCH-00001 — Establish Ecosystem Requirements](https://github.com/forgebyd-io/pouch/issues/1)
 
 ### M02: System Architecture
 
