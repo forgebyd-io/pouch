@@ -1,0 +1,20 @@
+# Architectures
+
+## Overview
+
+System designs, component boundaries, interfaces, and data flows.
+
+## Convention
+
+- Identifier `ARCH-XXXX`
+- Filename `ARCH-XXXX-lower-kebab-case.md`
+- Statuses Proposed, Approved, Deprecated, Superseded
+- Template [ARCHITECTURE.md](../templates/ARCHITECTURE.md)
+
+Follow the [common conventions](../README.md#convention) when adding or updating entries.
+
+## Index
+
+| ID  | Title | Status | Updated At |
+| --- | ----- | ------ | ---------- |
+| —   | —     | —      | —          |
