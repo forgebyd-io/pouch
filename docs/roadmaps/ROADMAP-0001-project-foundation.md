@@ -202,7 +202,7 @@ Pending creation through `plan`.
 
 Make integration tests and benchmark runs reproducible and isolated.
 
-[ADR-0023](../decisions/ADR-0023-testing-infrastructure-strategy.md) defines the proposed strategy for this milestone.
+[ADR-0023](../decisions/ADR-0023-testing-infrastructure-strategy.md) defines the strategy for this milestone.
 
 #### Deliverables
 
