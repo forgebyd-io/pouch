@@ -28,6 +28,6 @@ Follow the [common conventions](../README.md#convention) when adding or updating
 | STD-0009 | [Error Handling Standard](STD-0009-error-handling-standard.md) | Active | 2026-12-26 |
 | STD-0010 | [Code Documentation Standard](STD-0010-code-documentation-standard.md) | Active | 2026-12-26 |
 | STD-0011 | [Workspace Standard](STD-0011-workspace-standard.md) | Active | 2026-12-26 |
-| STD-0012 | [Dependency Standard](STD-0012-dependency-standard.md) | Proposed | 2026-12-26 |
-| STD-0013 | [Security Standard](STD-0013-security-standard.md) | Proposed | 2026-12-26 |
-| STD-0014 | [Unsafe Rust Standard](STD-0014-unsafe-rust-standard.md) | Proposed | 2026-12-26 |
+| STD-0012 | [Dependency Standard](STD-0012-dependency-standard.md) | Active | 2026-12-27 |
+| STD-0013 | [Security Standard](STD-0013-security-standard.md) | Active | 2026-12-27 |
+| STD-0014 | [Unsafe Rust Standard](STD-0014-unsafe-rust-standard.md) | Active | 2026-12-27 |
