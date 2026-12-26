@@ -141,6 +141,7 @@ Establish the engineering policies and enforcement criteria required to build an
 #### Issues
 
 - [POUCH-00005 — Establish Toolchain and Workspace Strategy](https://github.com/forgebyd-io/pouch/issues/5)
+- [POUCH-00006 — Establish Testing Infrastructure Strategy](https://github.com/forgebyd-io/pouch/issues/6)
 
 ### M04: Cargo Workspace Setup
 
@@ -200,6 +201,8 @@ Pending creation through `plan`.
 #### Objective
 
 Make integration tests and benchmark runs reproducible and isolated.
+
+[ADR-0023](../decisions/ADR-0023-testing-infrastructure-strategy.md) defines the strategy for this milestone.
 
 #### Deliverables
 
