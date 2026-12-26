@@ -46,7 +46,7 @@ Establish the product requirements, ecosystem architecture, engineering standard
 | --- | ----------------------------------------------------- | --------------------------------- | ------- |
 | M01 | [Product Requirements](#m01-product-requirements)     | Not applicable                    | Completed   |
 | M02 | [System Architecture](#m02-system-architecture)       | M01                               | Completed   |
-| M03 | [Engineering Standards](#m03-engineering-standards)   | M02                               | Pending |
+| M03 | [Engineering Standards](#m03-engineering-standards)   | M02                               | In Progress |
 | M04 | [Cargo Workspace Setup](#m04-cargo-workspace-setup)   | M02, M03                          | Pending |
 | M05 | [Development Tooling](#m05-development-tooling)       | M04                               | Pending |
 | M06 | [Testing Infrastructure](#m06-testing-infrastructure) | M04, M05                          | Pending |
@@ -140,7 +140,7 @@ Establish the engineering policies and enforcement criteria required to build an
 
 #### Issues
 
-Pending creation through `plan`.
+- [POUCH-00005 — Establish Toolchain and Workspace Strategy](https://github.com/forgebyd-io/pouch/issues/5)
 
 ### M04: Cargo Workspace Setup
 

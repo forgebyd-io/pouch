@@ -39,3 +39,5 @@ Preserve accepted decision history. Record material changes in a superseding ADR
 | ADR-0018 | [Mock Testing Architecture](ADR-0018-mock-testing-architecture.md) | Accepted | 2026-12-26 |
 | ADR-0019 | [Workflow Orchestration Architecture](ADR-0019-workflow-orchestration-architecture.md) | Accepted | 2026-12-26 |
 | ADR-0020 | [Error Handling Architecture](ADR-0020-error-handling-architecture.md) | Accepted | 2026-12-26 |
+| ADR-0021 | [Rust Toolchain Strategy](ADR-0021-rust-toolchain-strategy.md) | Accepted | 2026-12-26 |
+| ADR-0022 | [Workspace and Versioning Strategy](ADR-0022-workspace-and-versioning-strategy.md) | Accepted | 2026-12-26 |
