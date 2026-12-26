@@ -6,7 +6,7 @@
 | Supersedes    | None       |
 | Superseded By | None       |
 | Created At    | 2026-12-24 |
-| Updated At    | 2026-12-24 |
+| Updated At    | 2026-12-26 |
 
 ## Overview
 
@@ -45,7 +45,7 @@ Establish the product requirements, ecosystem architecture, engineering standard
 | ID  | Milestone                                             | Dependencies                      | Status  |
 | --- | ----------------------------------------------------- | --------------------------------- | ------- |
 | M01 | [Product Requirements](#m01-product-requirements)     | Not applicable                    | Completed   |
-| M02 | [System Architecture](#m02-system-architecture)       | M01                               | In Progress |
+| M02 | [System Architecture](#m02-system-architecture)       | M01                               | Completed   |
 | M03 | [Engineering Standards](#m03-engineering-standards)   | M02                               | Pending |
 | M04 | [Cargo Workspace Setup](#m04-cargo-workspace-setup)   | M02, M03                          | Pending |
 | M05 | [Development Tooling](#m05-development-tooling)       | M04                               | Pending |

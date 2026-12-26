@@ -29,4 +29,4 @@ Record changes under [STD-0004](../standards/STD-0004-milestone-convention.md).
 
 | ID           | Title                                                    | Status | Updated At |
 | ------------ | -------------------------------------------------------- | ------ | ---------- |
-| ROADMAP-0001 | [Project Foundation](ROADMAP-0001-project-foundation.md) | Active | 2026-12-24 |
+| ROADMAP-0001 | [Project Foundation](ROADMAP-0001-project-foundation.md) | Active | 2026-12-26 |
