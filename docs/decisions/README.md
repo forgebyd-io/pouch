@@ -31,11 +31,11 @@ Preserve accepted decision history. Record material changes in a superseding ADR
 | ADR-0010 | [RLS-First Architecture](ADR-0010-rls-first-architecture.md) | Accepted | 2026-12-24 |
 | ADR-0011 | [Database Implementation Strategy](ADR-0011-database-implementation-strategy.md) | Accepted | 2026-12-24 |
 | ADR-0012 | [Async Runtime Strategy](ADR-0012-async-runtime-strategy.md) | Accepted | 2026-12-24 |
-| ADR-0013 | [Prepared AST Query Architecture](ADR-0013-prepared-ast-query-architecture.md) | Proposed | 2026-12-26 |
-| ADR-0014 | [ORM Architecture](ADR-0014-orm-architecture.md) | Proposed | 2026-12-26 |
-| ADR-0015 | [Schema Management Architecture](ADR-0015-schema-management-architecture.md) | Proposed | 2026-12-26 |
-| ADR-0016 | [Connection Pool Architecture](ADR-0016-connection-pool-architecture.md) | Proposed | 2026-12-26 |
-| ADR-0017 | [Telemetry Architecture](ADR-0017-telemetry-architecture.md) | Proposed | 2026-12-26 |
-| ADR-0018 | [Mock Testing Architecture](ADR-0018-mock-testing-architecture.md) | Proposed | 2026-12-26 |
-| ADR-0019 | [Workflow Orchestration Architecture](ADR-0019-workflow-orchestration-architecture.md) | Proposed | 2026-12-26 |
-| ADR-0020 | [Error Handling Architecture](ADR-0020-error-handling-architecture.md) | Proposed | 2026-12-26 |
+| ADR-0013 | [Prepared AST Query Architecture](ADR-0013-prepared-ast-query-architecture.md) | Accepted | 2026-12-26 |
+| ADR-0014 | [ORM Architecture](ADR-0014-orm-architecture.md) | Accepted | 2026-12-26 |
+| ADR-0015 | [Schema Management Architecture](ADR-0015-schema-management-architecture.md) | Accepted | 2026-12-26 |
+| ADR-0016 | [Connection Pool Architecture](ADR-0016-connection-pool-architecture.md) | Accepted | 2026-12-26 |
+| ADR-0017 | [Telemetry Architecture](ADR-0017-telemetry-architecture.md) | Accepted | 2026-12-26 |
+| ADR-0018 | [Mock Testing Architecture](ADR-0018-mock-testing-architecture.md) | Accepted | 2026-12-26 |
+| ADR-0019 | [Workflow Orchestration Architecture](ADR-0019-workflow-orchestration-architecture.md) | Accepted | 2026-12-26 |
+| ADR-0020 | [Error Handling Architecture](ADR-0020-error-handling-architecture.md) | Accepted | 2026-12-26 |
