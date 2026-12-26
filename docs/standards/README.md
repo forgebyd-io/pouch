@@ -23,3 +23,8 @@ Follow the [common conventions](../README.md#convention) when adding or updating
 | STD-0004 | [Milestone Convention](STD-0004-milestone-convention.md)       | Active | 2026-12-24 |
 | STD-0005 | [Pull Request Convention](STD-0005-pull-request-convention.md) | Active | 2026-12-23 |
 | STD-0006 | [Issue Convention](STD-0006-issue-convention.md)               | Active | 2026-12-24 |
+| STD-0007 | [Rust Coding Standard](STD-0007-rust-coding-standard.md) | Active | 2026-12-26 |
+| STD-0008 | [Public API Standard](STD-0008-public-api-standard.md) | Active | 2026-12-26 |
+| STD-0009 | [Error Handling Standard](STD-0009-error-handling-standard.md) | Active | 2026-12-26 |
+| STD-0010 | [Code Documentation Standard](STD-0010-code-documentation-standard.md) | Active | 2026-12-26 |
+| STD-0011 | [Workspace Standard](STD-0011-workspace-standard.md) | Active | 2026-12-26 |
