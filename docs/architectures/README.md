@@ -17,4 +17,4 @@ Follow the [common conventions](../README.md#convention) when adding or updating
 
 | ID  | Title | Status | Updated At |
 | --- | ----- | ------ | ---------- |
-| —   | —     | —      | —          |
+| ARCH-0001 | [Pouch Ecosystem Architecture](ARCH-0001-pouch-ecosystem-architecture.md) | Proposed | 2026-12-26 |
