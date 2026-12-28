@@ -31,3 +31,5 @@ Follow the [common conventions](../README.md#convention) when adding or updating
 | STD-0012 | [Dependency Standard](STD-0012-dependency-standard.md) | Active | 2026-12-27 |
 | STD-0013 | [Security Standard](STD-0013-security-standard.md) | Active | 2026-12-27 |
 | STD-0014 | [Unsafe Rust Standard](STD-0014-unsafe-rust-standard.md) | Active | 2026-12-27 |
+| STD-0015 | [Testing Standard](STD-0015-testing-standard.md) | Active | 2026-12-27 |
+| STD-0016 | [Performance Standard](STD-0016-performance-standard.md) | Active | 2026-12-27 |

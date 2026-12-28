@@ -144,6 +144,7 @@ Establish the engineering policies and enforcement criteria required to build an
 - [POUCH-00006 — Establish Testing Infrastructure Strategy](https://github.com/forgebyd-io/pouch/issues/6)
 - [POUCH-00007 — Establish Rust Engineering Standards](https://github.com/forgebyd-io/pouch/issues/7)
 - [POUCH-00008 — Establish Security and Dependency Standards](https://github.com/forgebyd-io/pouch/issues/8)
+- [POUCH-00009 — Establish Testing and Performance Standards](https://github.com/forgebyd-io/pouch/issues/9)
 - [POUCH-00030 — Protect reviewed merge inputs on develop](https://github.com/forgebyd-io/pouch/issues/30)
 
 ### M04: Cargo Workspace Setup
