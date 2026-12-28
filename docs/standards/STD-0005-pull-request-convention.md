@@ -6,7 +6,7 @@
 | Supersedes | None |
 | Superseded By | None |
 | Created At | 2026-12-23 |
-| Updated At | 2026-12-23 |
+| Updated At | 2026-12-28 |
 
 ## Overview
 
@@ -47,6 +47,10 @@ Pull request titles MUST use the following format. The brackets around `!` indic
   - [Performance](../../.github/PULL_REQUEST_TEMPLATE/performance.md)
 - The `delivery` skill MUST create review-ready pull requests by default.
 - Follow the [established workflow](../../AGENTS.md). Before merging, `integrate` MUST verify satisfied acceptance criterions, passing validation, completed independent implementation review, DCO compliance, fulfilled documentation and changelog obligations, and resolution of blocking findings. Final integration review and recorded owner approval MUST be completed before merging and MUST remain integration gates outside the author checklist.
+- Integration MUST use a GitHub PR merge request conditioned on the reviewed head SHA. An authorized submitter MUST serialize integration so only one operation is active at a time, including reconciliation of uncertain outcomes. Use GitHub-native enforcement wherever supported and operationally available and preserve every applicable repository protection.
+- Immediately before submission, verify the PR, its destination and live target tip, source head, exact reviewed candidate, explicit PR approval for the current revision, current owner approval, independent review verdict, and all applicable quality gates. Changes to reviewed inputs before submission invalidate the affected evidence and require renewed validation and applicable review and approval.
+- Head conditioning protects the reviewed head. The base, destination, approvals, and other conditions can still change between verification and GitHub processing. Procedural verification and serialization reduce that time-of-check/time-of-use risk and do not provide transactional atomicity.
+- Before recording completion, verify GitHub recorded the original PR as merged and that the actual destination and resulting merge commit match the reviewed inputs, including ordered parents, tree, custom metadata, and genuine DCO sign-off. Check available evidence for approval withdrawal or gate invalidation before merge completion. A discrepancy or observed invalidation is an integration incident. Suspend further integration, preserve evidence, notify the owner, and reconcile the actual remote state before any retry, corrective action, or completion transition.
 - Integration MUST use the non-fast-forward merge commit convention in [STD-0001](STD-0001-commit-convention.md). Squash and rebase merging are prohibited.
 - The `integrate` skill MUST close the implementation ticket only after successful integration. The `cleanup` skill MUST delete successfully merged implementation branches.
 
