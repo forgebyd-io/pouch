@@ -1,0 +1,77 @@
+[changelog]
+header = """
+# Changelog
+
+The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
+Crate versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+"""
+body = """
+{% if version -%}
+{% if version is starting_with("v") -%}
+{% set label = version | trim_start_matches(pat="v") -%}
+{% else -%}
+{% set label = version | split(pat="-v") | slice(start=1) | join(sep="-v") -%}
+{% endif -%}
+## [{{ label }}] - {{ timestamp | date(format="%Y-%m-%d", timezone="UTC") }}{% if message and message | trim == "YANKED" %} [YANKED]{% endif %}{{ "\n\n" }}
+{%- endif -%}
+{% for category in ["Added", "Changed", "Removed", "Fixed", "Deprecated", "Security"] -%}
+{% set entries = commits | filter(attribute="group", value=category) -%}
+{% if entries | length > 0 -%}
+### {{ category }}{{ "\n\n" }}
+{%- for commit in entries -%}
+{% set tickets = commit.footers | filter(attribute="token", value="Ticket") -%}
+- {{ commit.message | upper_first }}{% if commit.breaking %} **Breaking:** {{ commit.breaking_description }}{% endif %}{{ " " }}
+{%- if tickets | length > 0 -%}
+{% set ticket = tickets | first -%}
+([{{ ticket.value }}](https://github.com/forgebyd-io/pouch/issues/{{ ticket.value | split(pat="-") | last | int }}))
+{%- else -%}
+([{{ commit.id | truncate(length=8, end="") }}](https://github.com/forgebyd-io/pouch/commit/{{ commit.id }}))
+{%- endif -%}
+{{ "\n" }}
+{%- endfor -%}
+{{ "\n" }}
+{%- endif -%}
+{% endfor -%}
+"""
+footer = """
+{% set tagged = releases | filter(attribute="version") -%}
+{% if tagged | length > 0 -%}
+{% set latest = tagged | first -%}
+{% set head = releases | first -%}
+[Unreleased]: https://github.com/forgebyd-io/pouch/compare/{{ latest.version }}...{{ head.commit_id }}
+{% for release in tagged -%}
+{% if release.version is starting_with("v") -%}
+{% set label = release.version | trim_start_matches(pat="v") -%}
+{% else -%}
+{% set label = release.version | split(pat="-v") | slice(start=1) | join(sep="-v") -%}
+{% endif -%}
+[{{ label }}]: https://github.com/forgebyd-io/pouch/{% if release.previous and release.previous.version %}compare/{{ release.previous.version }}...{{ release.version }}{% else %}tree/{{ release.version }}{% endif %}
+{% endfor -%}
+{% endif -%}
+"""
+# Keep release boundaries even when no commit contributes an entry.
+render_always = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+split_commits = false
+filter_commits = true
+protect_breaking_commits = false
+commit_parsers = [
+    { footer = '^Changelog:[[:space:]]*Skip$', skip = true },
+    { footer = '^Changelog:[[:space:]]*Added$', group = "Added" },
+    { footer = '^Changelog:[[:space:]]*Changed$', group = "Changed" },
+    { footer = '^Changelog:[[:space:]]*Removed$', group = "Removed" },
+    { footer = '^Changelog:[[:space:]]*Fixed$', group = "Fixed" },
+    { footer = '^Changelog:[[:space:]]*Deprecated$', group = "Deprecated" },
+    { footer = '^Changelog:[[:space:]]*Security$', group = "Security" },
+]
+tag_pattern = '^v[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.+-]+)?$'
+use_branch_tags = true
+topo_order = true
+topo_order_commits = true
+sort_commits = "oldest"
