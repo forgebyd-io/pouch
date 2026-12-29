@@ -33,4 +33,4 @@ Follow the [common conventions](../README.md#convention) when adding or updating
 | STD-0014 | [Unsafe Rust Standard](STD-0014-unsafe-rust-standard.md) | Active | 2026-12-27 |
 | STD-0015 | [Testing Standard](STD-0015-testing-standard.md) | Active | 2026-12-27 |
 | STD-0016 | [Performance Standard](STD-0016-performance-standard.md) | Active | 2026-12-27 |
-| STD-0017 | [Versioning and Changelog Standard](STD-0017-versioning-and-changelog-standard.md) | Proposed | 2026-12-29 |
+| STD-0017 | [Versioning and Changelog Standard](STD-0017-versioning-and-changelog-standard.md) | Active | 2026-12-29 |
