@@ -1,0 +1,22 @@
+[package]
+name = "pouch-core"
+description = "Shared database interfaces and types for Pouch"
+version = "0.1.0"
+rust-version.workspace = true
+edition.workspace = true
+license.workspace = true
+documentation = "https://docs.rs/pouch-core"
+homepage.workspace = true
+repository.workspace = true
+readme = "README.md"
+authors.workspace = true
+categories = ["database"]
+keywords = ["database", "pouch"]
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+
+[lints]
+workspace = true

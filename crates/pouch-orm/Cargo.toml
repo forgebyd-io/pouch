@@ -1,0 +1,22 @@
+[package]
+name = "pouch-orm"
+description = "Object-relational mapping for Pouch"
+version = "0.1.0"
+rust-version.workspace = true
+edition.workspace = true
+license.workspace = true
+documentation = "https://docs.rs/pouch-orm"
+homepage.workspace = true
+repository.workspace = true
+readme = "README.md"
+authors.workspace = true
+categories = ["database"]
+keywords = ["database", "orm", "pouch"]
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+
+[lints]
+workspace = true
