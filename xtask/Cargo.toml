@@ -1,0 +1,15 @@
+[package]
+name = "xtask"
+description = "Workspace validation commands for Pouch contributors and CI"
+version = "0.1.0"
+rust-version.workspace = true
+edition.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+readme = "README.md"
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true

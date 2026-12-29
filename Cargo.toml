@@ -16,6 +16,7 @@ members = [
     "crates/pouch-sqlite",
     "crates/pouch-telemetry",
     "crates/pouch-workflow",
+    "xtask",
 ]
 resolver = "3"
 
