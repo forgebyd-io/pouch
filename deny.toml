@@ -1,0 +1,32 @@
+[graph]
+# Audit optional capabilities, dev dependencies, and target-specific edges.
+all-features = true
+
+[advisories]
+db-urls = ["https://github.com/RustSec/advisory-db"]
+maximum-db-staleness = "P7D"
+yanked = "deny"
+unmaintained = "all"
+unsound = "all"
+unused-ignored-advisory = "deny"
+
+[licenses]
+allow = ["Apache-2.0", "MIT"]
+
+[bans]
+multiple-versions = "deny"
+multiple-versions-include-dev = true
+wildcards = "deny"
+deny = [
+    { crate = "mysql", reason = "ADR-0008 assigns the MySQL wire protocol to pouch-mysql" },
+    { crate = "mysql_async", reason = "ADR-0008 assigns the MySQL wire protocol to pouch-mysql" },
+    { crate = "sqlx-mysql", reason = "ADR-0008 assigns the MySQL wire protocol to pouch-mysql" },
+    { crate = "sqlx-postgres", reason = "ADR-0008 assigns the PostgreSQL wire protocol to pouch-pgsql" },
+    { crate = "tokio-postgres", reason = "ADR-0008 assigns the PostgreSQL wire protocol to pouch-pgsql" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

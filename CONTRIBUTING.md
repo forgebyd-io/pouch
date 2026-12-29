@@ -23,6 +23,56 @@ Run the required checks for the change and record their results. For Rust change
 
 Integration requires satisfied ticket acceptance criteria, passing validation, completed independent implementation review, DCO compliance, fulfilled documentation and changelog obligations, and resolution of blocking findings. Final integration review and recorded owner approval are required before merging. See the [pull request standard](docs/standards/STD-0005-pull-request-convention.md).
 
+### Local tooling
+
+Run these commands from the workspace root on Linux or WSL. Rustup selects Rust 1.101.0 and its Rustfmt and Clippy components. Install the verified CLI versions with `cargo install --locked cargo-deny --version 0.21.0` and `cargo install --locked git-cliff --version 2.14.2`, or use equivalent Linux binaries for those versions.
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets
+cargo deny --locked check --show-stats
+```
+
+These are the underlying commands for the planned formatting, lint, and audit entry points. Rustfmt uses the Rust 2024 style with LF line endings. Clippy uses each manifest's declared Rust floor, checks test code against it, and flags functions with seven or more arguments for review. Lint levels remain defined in the workspace manifest.
+
+The audit fetches current RustSec data and checks the locked graph with all features, including development and target-specific dependencies. It checks license expressions, duplicate versions, wildcard requirements, driver bans under ADR-0008, and dependency sources. Crates.io is the approved registry in the configuration. Git dependency sources require explicit approval. For a failed check, follow the dependency path in the diagnostic and record the resolution under the [Dependency Standard](docs/standards/STD-0012-dependency-standard.md). The allowlist starts with MIT and Apache-2.0. Review additional SPDX terms and their actual obligations before extending coverage. Any supported exception must identify its affected package or advisory and link to its approval and rationale. Vulnerability exceptions also require affected versions and configurations, compensating controls, ownership, and an expiry under STD-0012.
+
+Record the graph revision, RustSec source and revision, audit date, findings, and dispositions. Audit at least weekly once dependencies are present, on relevant advisory notifications, and before applicable integrations. The online command is the routine check. An explicitly offline check fails when the advisory cache is unavailable or older than seven days. Cover native and vendored inputs, license notices, and distribution obligations through the separate evidence required by STD-0012. See the [CI/CD audit cadence](docs/standards/STD-0018-ci-cd-standard.md).
+
+### Changelog previews
+
+Generate a candidate on standard output and review it alongside the existing changelog. The config reads the conventional commit's `Changelog` trailer for classification, omits Skip and unclassified historical commits, and links the ticket or commit. Check each new commit's single required trailer under [STD-0001](docs/standards/STD-0001-commit-convention.md). Review each candidate for consumer impact, breaking-change migration details, and duplicate entries, then incorporate it into the appropriate Unreleased or release section under [STD-0017](docs/standards/STD-0017-versioning-and-changelog-standard.md). Preserve edited entries and prior releases.
+
+```sh
+git-cliff --offline --no-exec --config cliff.toml
+```
+
+The default tag pattern selects repository tags such as `v1.0.0`. For a crate, select only its release tags, illustrated here with `pouch-query-v0.1.0`. Use the full history to resolve those tag boundaries before filtering commit IDs. This retains tags placed on shared release or merge commits. The example uses Bash and `jq`.
+
+```bash
+(
+    set -e
+    crate=pouch-query
+    preview=$(mktemp -d)
+    trap 'rm -r -- "$preview"' EXIT
+
+    git log --full-history --no-merges --format=%H HEAD -- "crates/$crate/" > "$preview/ids"
+    # Append any reviewed out-of-directory changes affecting this crate by full commit ID.
+    # Remove path matches whose effects do not belong in this crate's changelog.
+
+    git-cliff --offline --no-exec --config cliff.toml --context \
+        --tag-pattern "^${crate}-v[0-9]+\\.[0-9]+\\.[0-9]+([+-][0-9A-Za-z.+-]+)?\$" \
+        > "$preview/all.json"
+    jq --rawfile ids "$preview/ids" '
+        ($ids | split("\n")) as $selected
+        | map(.commits |= map(select(.id as $id | $selected | index($id) != null)))
+    ' "$preview/all.json" > "$preview/crate.json"
+    git-cliff --offline --no-exec --config cliff.toml --from-context "$preview/crate.json"
+)
+```
+
+For each affected crate, review changes to shared configuration and sibling crates as well as its own path. When a tag has been yanked, verify the `[YANKED]` marker against registry status when incorporating the candidate. The template recognizes a tag annotation whose text is `YANKED`. The preview commands only read release history and render Markdown.
+
 ## Developer Certificate of Origin
 
 Sign off every commit, including merge and scaffolding commits, with your own name and email. Use `git commit --signoff` (or `git commit -s`) when creating a commit to add the `Signed-off-by` trailer. By signing off, you attest to the [Developer Certificate of Origin 1.1](https://developercertificate.org/), including your right to submit the contribution under the applicable license.

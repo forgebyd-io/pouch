@@ -1,0 +1,7 @@
+# Catch unsupported APIs in tests as well as library code. Clippy reads each
+# package's inherited rust-version from Cargo.toml.
+check-incompatible-msrv-in-tests = true
+
+# Flag APIs with seven or more inputs for review. Related connection, policy,
+# or execution inputs can often travel together in a type that enforces their invariants.
+too-many-arguments-threshold = 6
