@@ -146,6 +146,7 @@ Establish the engineering policies and enforcement criteria required to build an
 - [POUCH-00008 — Establish Security and Dependency Standards](https://github.com/forgebyd-io/pouch/issues/8)
 - [POUCH-00009 — Establish Testing and Performance Standards](https://github.com/forgebyd-io/pouch/issues/9)
 - [POUCH-00010 — Establish Versioning and Changelog Standard](https://github.com/forgebyd-io/pouch/issues/10)
+- [POUCH-00011 — Establish CI/CD Conventions](https://github.com/forgebyd-io/pouch/issues/11)
 - [POUCH-00030 — Protect reviewed merge inputs on develop](https://github.com/forgebyd-io/pouch/issues/30)
 
 ### M04: Cargo Workspace Setup
