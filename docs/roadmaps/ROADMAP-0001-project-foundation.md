@@ -47,7 +47,7 @@ Establish the product requirements, ecosystem architecture, engineering standard
 | M01 | [Product Requirements](#m01-product-requirements)     | Not applicable                    | Completed   |
 | M02 | [System Architecture](#m02-system-architecture)       | M01                               | Completed   |
 | M03 | [Engineering Standards](#m03-engineering-standards)   | M02                               | Completed |
-| M04 | [Cargo Workspace Setup](#m04-cargo-workspace-setup)   | M02, M03                          | In Progress |
+| M04 | [Cargo Workspace Setup](#m04-cargo-workspace-setup)   | M02, M03                          | Completed |
 | M05 | [Development Tooling](#m05-development-tooling)       | M04                               | Pending |
 | M06 | [Testing Infrastructure](#m06-testing-infrastructure) | M04, M05                          | Pending |
 | M07 | [CI/CD Infrastructure](#m07-cicd-infrastructure)      | M05, M06                          | Pending |
