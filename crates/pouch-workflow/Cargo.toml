@@ -1,0 +1,22 @@
+[package]
+name = "pouch-workflow"
+description = "Database workflow orchestration for Pouch"
+version = "0.1.0"
+rust-version.workspace = true
+edition.workspace = true
+license.workspace = true
+documentation = "https://docs.rs/pouch-workflow"
+homepage.workspace = true
+repository.workspace = true
+readme = "README.md"
+authors.workspace = true
+categories = ["database"]
+keywords = ["database", "orchestration", "pouch", "workflow"]
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+
+[lints]
+workspace = true

@@ -32,9 +32,9 @@ Pouch is a composable Rust database ecosystem. It aims to let applications use i
 
 ## Ecosystem
 
-The foundation roadmap covers the 16 planned crates below. M02 defines their boundaries and dependency directions.
+The workspace contains the 16 crate foundations below. The [ecosystem architecture](docs/architectures/ARCH-0001-pouch-ecosystem-architecture.md#component-responsibilities) defines their boundaries and dependency directions.
 
-| Planned crate      | Intended responsibility                                             |
+| Crate              | Intended responsibility                                             |
 | ------------------ | ------------------------------------------------------------------- |
 | `pouch`            | Provide a unified entry point and orchestrate ecosystem crates.     |
 | `pouch-core`       | Define shared database interfaces and types.                        |
@@ -55,7 +55,16 @@ The foundation roadmap covers the 16 planned crates below. M02 defines their bou
 
 ## Project Status
 
-Pouch is in repository scaffolding. The current materials establish project conventions and contribution workflows. The crates above are pending implementation, and Pouch has no stable release.
+The workspace provides dependency-free crate foundations. The responsibilities in the table describe planned capabilities.
+
+Build the workspace or check an individual crate from the repository root:
+
+```sh
+cargo build --locked --workspace
+cargo check --locked -p pouch-core
+```
+
+The repository pins Rust 1.101.0 for development. The crates target Rust 1.85.0 or later.
 
 ## Documentation
 

@@ -1,0 +1,10 @@
+# Changelog
+
+The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
+Crate versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Initialize the `pouch-cli` crate foundation ([POUCH-00012](https://github.com/forgebyd-io/pouch/issues/12)).
