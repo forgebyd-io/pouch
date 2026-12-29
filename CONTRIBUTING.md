@@ -25,15 +25,14 @@ Integration requires satisfied ticket acceptance criteria, passing validation, c
 
 ### Local tooling
 
-Run these commands from the workspace root on Linux or WSL. Rustup selects Rust 1.101.0 and its Rustfmt and Clippy components. Install the verified CLI versions with `cargo install --locked cargo-deny --version 0.21.0` and `cargo install --locked git-cliff --version 2.14.2`, or use equivalent Linux binaries for those versions.
+Run these commands from the workspace root on Linux or WSL. Rustup selects Rust 1.101.0 and its Rustfmt and Clippy components. Install the compatibility toolchain with `rustup toolchain install 1.85.0 --profile minimal`. Install the verified CLI versions with `cargo install --locked cargo-deny --version 0.21.0` and `cargo install --locked git-cliff --version 2.14.2`, or use equivalent Linux binaries for those versions.
 
 ```sh
-cargo fmt --all -- --check
-cargo clippy --locked --workspace --all-targets
-cargo deny --locked check --show-stats
+cargo xtask --help
+cargo xtask ci
 ```
 
-These are the underlying commands for the planned formatting, lint, and audit entry points. Rustfmt uses the Rust 2024 style with LF line endings. Clippy uses each manifest's declared Rust floor, checks test code against it, and flags functions with seven or more arguments for review. Lint levels remain defined in the workspace manifest.
+Use [individual xtask commands](xtask/README.md) for focused checks. Rustfmt uses the Rust 2024 style with LF line endings. Clippy uses each manifest's declared Rust floor, checks test code against it, and flags functions with seven or more arguments for review. Lint levels remain defined in the workspace manifest.
 
 The audit fetches current RustSec data and checks the locked graph with all features, including development and target-specific dependencies. It checks license expressions, duplicate versions, wildcard requirements, driver bans under ADR-0008, and dependency sources. Crates.io is the approved registry in the configuration. Git dependency sources require explicit approval. For a failed check, follow the dependency path in the diagnostic and record the resolution under the [Dependency Standard](docs/standards/STD-0012-dependency-standard.md). The allowlist starts with MIT and Apache-2.0. Review additional SPDX terms and their actual obligations before extending coverage. Any supported exception must identify its affected package or advisory and link to its approval and rationale. Vulnerability exceptions also require affected versions and configurations, compensating controls, ownership, and an expiry under STD-0012.
 

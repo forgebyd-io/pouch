@@ -8,3 +8,4 @@ Crate versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Initialize the 16-crate workspace foundation with shared build settings ([POUCH-00012](https://github.com/forgebyd-io/pouch/issues/12)).
+- Provide seven workspace validation commands through `cargo xtask` ([POUCH-00014](https://github.com/forgebyd-io/pouch/issues/14)).
