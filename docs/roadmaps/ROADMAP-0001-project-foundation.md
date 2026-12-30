@@ -49,7 +49,7 @@ Establish the product requirements, ecosystem architecture, engineering standard
 | M03 | [Engineering Standards](#m03-engineering-standards)   | M02                               | Completed |
 | M04 | [Cargo Workspace Setup](#m04-cargo-workspace-setup)   | M02, M03                          | Completed |
 | M05 | [Development Tooling](#m05-development-tooling)       | M04                               | Completed   |
-| M06 | [Testing Infrastructure](#m06-testing-infrastructure) | M04, M05                          | In Progress |
+| M06 | [Testing Infrastructure](#m06-testing-infrastructure) | M04, M05                          | Completed   |
 | M07 | [CI/CD Infrastructure](#m07-cicd-infrastructure)      | M05, M06                          | Pending |
 | M08 | [Foundation Validation](#m08-foundation-validation)   | M01, M02, M03, M04, M05, M06, M07 | Pending |
 
