@@ -1,0 +1,148 @@
+name: Validation
+
+on:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+    inputs:
+      cold-cache:
+        description: Run validation without restoring a Rust cache
+        type: boolean
+        default: false
+      measure-benchmarks:
+        description: Run full Criterion measurements and upload the report
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      full:
+        description: Run all native runners and the Linux database suites
+        type: boolean
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  workspace:
+    name: Workspace (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    concurrency:
+      group: validation-${{ github.event_name }}-${{ github.ref }}-${{ matrix.runner }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON((github.event_name != 'pull_request' || inputs.full)
+          && '["ubuntu-24.04", "windows-2025", "macos-15-intel", "macos-15"]'
+          || '["ubuntu-24.04"]') }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify native architecture and install Rust toolchains
+        id: toolchains
+        env:
+          HOST_ARCH: ${{ runner.arch }}
+          RUNNER_LABEL: ${{ matrix.runner }}
+        run: |
+          case "$RUNNER_LABEL:$HOST_ARCH" in
+            ubuntu-24.04:X64|windows-2025:X64|macos-15-intel:X64|macos-15:ARM64) ;;
+            *) printf 'Unexpected runner: %s %s\n' "$RUNNER_LABEL" "$HOST_ARCH" >&2; exit 1 ;;
+          esac
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          printf 'Validating %s on %s (%s)\n' "$GITHUB_SHA" "$RUNNER_LABEL" "$HOST_ARCH"
+          rustc --version --verbose
+          rustup toolchain install 1.85.0 --profile minimal --no-self-update
+          rustc +1.85.0 --version --verbose
+      - name: Restore Rust cache
+        id: rust-cache
+        if: ${{ !inputs.cold-cache }}
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: pouch-validation
+          key: ${{ matrix.runner }}-msrv-1.85.0-deny-0.21.0
+          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
+      - name: Install pinned audit tool
+        id: audit-tool
+        run: |
+          cargo install --locked cargo-deny --version 0.21.0
+          test "$(cargo deny --version)" = 'cargo-deny 0.21.0'
+      - name: Run workspace quality gates and benchmark smoke
+        id: quality
+        run: cargo xtask ci
+      - name: Run database smoke and lifecycle suites
+        id: database
+        if: ${{ runner.os == 'Linux' && (github.event_name != 'pull_request' || inputs.full) }}
+        run: |
+          docker version --format '{{.Server.Version}}'
+          docker compose version
+          sqlite3 --version
+          cargo xtask db-smoke
+          cargo xtask db-test
+      - name: Require applicable validation steps
+        if: ${{ always() }}
+        env:
+          QUALITY: ${{ steps.quality.outcome }}
+          DATABASE: ${{ steps.database.outcome }}
+          REQUIRE_DATABASE: ${{ runner.os == 'Linux' && (github.event_name != 'pull_request' || inputs.full) }}
+        run: |
+          test "$QUALITY" = success
+          if [[ "$REQUIRE_DATABASE" == true ]]; then
+            test "$DATABASE" = success
+          fi
+      - name: Write validation summary
+        if: ${{ always() }}
+        env:
+          RUNNER_LABEL: ${{ matrix.runner }}
+          CACHE_STEP: ${{ steps.rust-cache.outcome }}
+          CACHE_HIT: ${{ steps.rust-cache.outputs.cache-hit }}
+          TOOLCHAINS: ${{ steps.toolchains.outcome }}
+          AUDIT_TOOL: ${{ steps.audit-tool.outcome }}
+          QUALITY: ${{ steps.quality.outcome }}
+          DATABASE: ${{ steps.database.outcome }}
+        run: |
+          printf '%s\n' "Revision: $GITHUB_SHA" "Runner: $RUNNER_LABEL" \
+            "Rust cache step: $CACHE_STEP (exact hit: ${CACHE_HIT:-unreported})" \
+            "Toolchains: $TOOLCHAINS" "Audit tool: $AUDIT_TOOL" \
+            "Workspace: $QUALITY" "Database: $DATABASE" > "$RUNNER_TEMP/pouch-validation.txt"
+          cat "$RUNNER_TEMP/pouch-validation.txt" >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain failure diagnostics
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: validation-failure-${{ matrix.runner }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pouch-validation.txt
+          retention-days: 7
+
+  benchmark:
+    name: Benchmark measurements
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.measure-benchmarks }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: benchmark-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Measure Criterion workloads
+        env:
+          CRITERION_HOME: ${{ runner.temp }}/pouch-criterion
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cargo xtask bench
+      - name: Retain benchmark report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmark-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pouch-criterion
+          if-no-files-found: error
+          retention-days: 14
