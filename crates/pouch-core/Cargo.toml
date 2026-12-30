@@ -17,6 +17,11 @@ publish = false
 [dependencies]
 
 [dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "baseline"
+harness = false
 
 [lints]
 workspace = true

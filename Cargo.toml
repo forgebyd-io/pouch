@@ -29,6 +29,7 @@ repository = "https://github.com/forgebyd-io/pouch"
 authors = ["Pouch Contributors"]
 
 [workspace.dependencies]
+criterion = { version = "0.7.0", default-features = false, features = ["plotters"] }
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
