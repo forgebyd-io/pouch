@@ -1,0 +1,63 @@
+name: pouch-test
+
+services:
+  postgresql:
+    image: postgres:18.7@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    environment:
+      POSTGRES_USER: pouch
+      POSTGRES_PASSWORD: pouch_test
+      POSTGRES_DB: pouch_test
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    ports:
+      - "127.0.0.1:${POUCH_POSTGRESQL_PORT:-15432}:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$${POSTGRES_PASSWORD}"
+          psql -X -w -v ON_ERROR_STOP=1
+          -h 127.0.0.1
+          -U "$${POSTGRES_USER}"
+          -d "$${POSTGRES_DB}"
+          -c "SELECT 1"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - pouch-test
+
+  mysql:
+    image: mysql:8.4.13.1@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+    environment:
+      MYSQL_USER: pouch
+      MYSQL_PASSWORD: pouch_test
+      MYSQL_ROOT_PASSWORD: pouch_root_test
+      MYSQL_DATABASE: pouch_test
+    ports:
+      - "127.0.0.1:${POUCH_MYSQL_PORT:-13306}:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$${MYSQL_PASSWORD}"
+          mysql
+          --protocol=TCP
+          --host=127.0.0.1
+          --user="$${MYSQL_USER}"
+          --database="$${MYSQL_DATABASE}"
+          --execute="SELECT 1"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - pouch-test
+
+networks:
+  pouch-test:
+    driver: bridge

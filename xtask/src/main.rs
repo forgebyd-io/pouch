@@ -2,92 +2,156 @@
 
 mod commands;
 
-use std::{env, ffi::OsStr, process::ExitCode};
+use std::{
+    env,
+    ffi::{OsStr, OsString},
+    path::Path,
+    process::ExitCode,
+};
 
 use commands::GateResult;
 
 struct Command {
     name: &'static str,
     description: &'static str,
-    run: fn() -> GateResult,
+    action: Action,
 }
 
-const COMMANDS: [Command; 7] = [
+enum Action {
+    NoArgs(fn() -> GateResult),
+    RunDirectory(fn(&Path) -> GateResult),
+}
+
+const COMMANDS: [Command; 10] = [
     Command {
         name: "fmt",
         description: "Check workspace formatting",
-        run: commands::fmt::run,
+        action: Action::NoArgs(commands::fmt::run),
     },
     Command {
         name: "lint",
         description: "Run workspace Clippy checks",
-        run: commands::lint::run,
+        action: Action::NoArgs(commands::lint::run),
     },
     Command {
         name: "check",
         description: "Check compilation on the development pin and MSRV",
-        run: commands::check::run,
+        action: Action::NoArgs(commands::check::run),
     },
     Command {
         name: "test",
         description: "Run workspace unit and integration tests",
-        run: commands::test::run,
+        action: Action::NoArgs(commands::test::run),
     },
     Command {
         name: "doc",
         description: "Build workspace documentation and run doctests",
-        run: commands::doc::run,
+        action: Action::NoArgs(commands::doc::run),
     },
     Command {
         name: "audit",
         description: "Check dependency advisories, licenses, bans, and sources",
-        run: commands::audit::run,
+        action: Action::NoArgs(commands::audit::run),
     },
     Command {
         name: "ci",
         description: "Run all six workspace quality gates",
-        run: commands::ci::run,
+        action: Action::NoArgs(commands::ci::run),
+    },
+    Command {
+        name: "db-smoke",
+        description: "Run the PostgreSQL, MySQL, and SQLite infrastructure smoke",
+        action: Action::NoArgs(commands::db::smoke),
+    },
+    Command {
+        name: "db-test",
+        description: "Verify disposable database environment lifecycle and isolation",
+        action: Action::NoArgs(commands::db::test),
+    },
+    Command {
+        name: "db-cleanup",
+        description: "Recover resources from an abandoned database smoke run",
+        action: Action::RunDirectory(commands::db::cleanup),
     },
 ];
 
-fn main() -> ExitCode {
-    let args: Vec<_> = env::args_os().skip(1).collect();
+enum Invocation<'a> {
+    Help,
+    CommandHelp(&'static Command),
+    Run(fn() -> GateResult),
+    Cleanup(fn(&Path) -> GateResult, &'a Path),
+}
+
+fn route(args: &[OsString]) -> Result<Invocation<'_>, String> {
     let Some((name, options)) = args.split_first() else {
-        return usage_error("a command is required");
+        return Err("a command is required".into());
     };
-
     if is_help(name) && options.is_empty() {
-        println!("Usage: cargo xtask <COMMAND> [--help]\n\nCommands:");
-        for command in &COMMANDS {
-            println!("  {:<7} {}", command.name, command.description);
-        }
-        println!("\nUse -h or --help to show help for xtask or a command.");
-        return ExitCode::SUCCESS;
+        return Ok(Invocation::Help);
     }
-
-    let Some(command) = COMMANDS.iter().find(|command| name == command.name) else {
-        return usage_error(&format!("unknown command {name:?}"));
-    };
-
-    match options {
-        [] => match (command.run)() {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(failure) => {
-                eprintln!("error: {}", failure.message);
-                failure.code
-            }
-        },
-        [option] if is_help(option) => {
-            println!(
-                "Usage: cargo xtask {}\n\n{}",
-                command.name, command.description
-            );
-            ExitCode::SUCCESS
+    let command = COMMANDS
+        .iter()
+        .find(|command| name == command.name)
+        .ok_or_else(|| format!("unknown command {name:?}"))?;
+    if matches!(options, [option] if is_help(option)) {
+        return Ok(Invocation::CommandHelp(command));
+    }
+    match (&command.action, options) {
+        (Action::NoArgs(run), []) => Ok(Invocation::Run(*run)),
+        (Action::RunDirectory(run), [directory]) => {
+            Ok(Invocation::Cleanup(*run, Path::new(directory)))
         }
-        [option, ..] => usage_error(&format!(
+        (Action::RunDirectory(_), []) => Err("db-cleanup requires a run directory".into()),
+        (_, [option, ..]) => Err(format!(
             "unexpected argument {option:?} for {}",
             command.name
         )),
+    }
+}
+
+fn main() -> ExitCode {
+    let args: Vec<_> = env::args_os().skip(1).collect();
+    #[cfg(windows)]
+    if let Some((name, options)) = args.split_first() {
+        if name == "--pouch-compose-worker" {
+            return finish(commands::db::compose_worker(options));
+        }
+    }
+    let result = match route(&args) {
+        Ok(Invocation::Help) => {
+            println!("Usage: cargo xtask <COMMAND> [--help]\n\nCommands:");
+            for command in &COMMANDS {
+                println!("  {:<11} {}", command.name, command.description);
+            }
+            println!("\nUse -h or --help to show help for xtask or a command.");
+            return ExitCode::SUCCESS;
+        }
+        Ok(Invocation::CommandHelp(command)) => {
+            let argument = if matches!(command.action, Action::RunDirectory(_)) {
+                " <RUN_DIRECTORY>"
+            } else {
+                ""
+            };
+            println!(
+                "Usage: cargo xtask {}{argument}\n\n{}",
+                command.name, command.description
+            );
+            return ExitCode::SUCCESS;
+        }
+        Ok(Invocation::Run(run)) => run(),
+        Ok(Invocation::Cleanup(run, directory)) => run(directory),
+        Err(error) => return usage_error(&error),
+    };
+    finish(result)
+}
+
+fn finish(result: GateResult) -> ExitCode {
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(failure) => {
+            eprintln!("error: {}", failure.message);
+            failure.code
+        }
     }
 }
 
@@ -98,4 +162,42 @@ fn is_help(argument: &OsStr) -> bool {
 fn usage_error(message: &str) -> ExitCode {
     eprintln!("error: {message}\nRun cargo xtask --help for usage.");
     ExitCode::from(2)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn arguments(values: &[&str]) -> Vec<OsString> {
+        values.iter().map(OsString::from).collect()
+    }
+
+    #[test]
+    fn database_command_routes() {
+        for name in ["db-smoke", "db-test"] {
+            let args = arguments(&[name]);
+            assert!(matches!(route(&args), Ok(Invocation::Run(_))));
+        }
+        let args = arguments(&["db-cleanup", "/tmp/example"]);
+        assert!(
+            matches!(route(&args), Ok(Invocation::Cleanup(_, path)) if path == Path::new("/tmp/example"))
+        );
+    }
+
+    #[test]
+    fn database_help_and_invalid_arguments() {
+        let args = arguments(&["db-cleanup", "--help"]);
+        assert!(
+            matches!(route(&args), Ok(Invocation::CommandHelp(command)) if command.name == "db-cleanup")
+        );
+        let args = arguments(&["db-cleanup"]);
+        assert!(matches!(route(&args), Err(error) if error.contains("requires a run directory")));
+        for arguments in [
+            &["db-smoke", "unexpected"][..],
+            &["db-cleanup", "/tmp/example", "unexpected"][..],
+        ] {
+            let args = self::arguments(arguments);
+            assert!(matches!(route(&args), Err(error) if error.contains("unexpected argument")));
+        }
+    }
 }
