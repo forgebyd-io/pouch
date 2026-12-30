@@ -50,7 +50,7 @@ Establish the product requirements, ecosystem architecture, engineering standard
 | M04 | [Cargo Workspace Setup](#m04-cargo-workspace-setup)   | M02, M03                          | Completed |
 | M05 | [Development Tooling](#m05-development-tooling)       | M04                               | Completed   |
 | M06 | [Testing Infrastructure](#m06-testing-infrastructure) | M04, M05                          | Completed   |
-| M07 | [CI/CD Infrastructure](#m07-cicd-infrastructure)      | M05, M06                          | Pending |
+| M07 | [CI/CD Infrastructure](#m07-cicd-infrastructure)      | M05, M06                          | In Progress |
 | M08 | [Foundation Validation](#m08-foundation-validation)   | M01, M02, M03, M04, M05, M06, M07 | Pending |
 
 ### M01: Product Requirements
@@ -248,7 +248,8 @@ Enforce the approved quality and contribution gates on GitHub.
 
 #### Issues
 
-Pending creation through `plan`.
+- [POUCH-00017 — Establish CI/CD Infrastructure](https://github.com/forgebyd-io/pouch/issues/17)
+- [POUCH-00018 — Enforce Repository Quality Gates](https://github.com/forgebyd-io/pouch/issues/18)
 
 ### M08: Foundation Validation
 
