@@ -128,6 +128,24 @@ fn subprocess_fixture() {
 
 #[test]
 fn ownership_lease_survives_the_original_handle() {
+    // Other tests can fork concurrently and hold the marker until they exec.
+    // Exercise its lifetime in a process that runs only the lease fixture.
+    let action = "ownership lease fixture";
+    let output = captured(
+        &mut test_worker("ownership_lease_fixture"),
+        action,
+        "",
+        5,
+        false,
+    )
+    .unwrap();
+    let report = checked(output, action, &[]).unwrap();
+    assert!(report.contains("1 passed"), "{report}");
+}
+
+#[test]
+#[ignore = "isolated ownership lease fixture"]
+fn ownership_lease_fixture() {
     let path = env::temp_dir().join(format!("pouch-lock-test-{}.owner", nonce().unwrap()));
     let marker = open_marker(&path, true).unwrap().unwrap();
     let mut worker = fixture_worker("sleep")
