@@ -38,6 +38,18 @@ The audit fetches current RustSec data and checks the locked graph with all feat
 
 Record the graph revision, RustSec source and revision, audit date, findings, and dispositions. Audit at least weekly once dependencies are present, on relevant advisory notifications, and before applicable integrations. The online command is the routine check. An explicitly offline check fails when the advisory cache is unavailable or older than seven days. Cover native and vendored inputs, license notices, and distribution obligations through the separate evidence required by STD-0012. See the [CI/CD audit cadence](docs/standards/STD-0018-ci-cd-standard.md).
 
+### GitHub Actions validation
+
+Pull requests against `develop` and `main` receive a `CI Gate` check. The workflow verifies the incoming commits' DCO trailers and tests GitHub's candidate merge revision. Full validation runs `cargo xtask ci` on Linux x64, Windows x64, macOS Intel, and macOS Apple Silicon. It also runs the disposable database smoke and lifecycle suites on Linux. A confirmed prose-only edit to existing regular Markdown under `docs/guides/` or `docs/roadmaps/` runs all six workspace quality gates on Linux and skips the additional native and database runs. A change to a governing standard or uncertain scope uses full validation. The all-target tests exercise Criterion in test mode.
+
+GitHub Actions uses the runner's standard-library Python for PR metadata inspection, DCO, and validation tier selection. This lets the job select runners before setting up Rust or building `xtask`. Workflow and inspection-script changes select full validation. Unexpected inspection failures block `CI Gate`. Python is required only for this Actions bootstrap and its tests. Workspace, database, and benchmark validation use `cargo xtask`. See the [approved CI bootstrap exception](https://github.com/forgebyd-io/pouch/issues/17).
+
+Before integration, match the workflow's base, head, and tested revisions to the current candidate. Refresh evidence when the head or target changes and obtain applicable extended results on the current candidate. Follow the review and authorization requirements in the [pull request standard](docs/standards/STD-0005-pull-request-convention.md). Fork contributors may need a maintainer to authorize the Actions run. Record WSL and native Windows or macOS Docker results separately when applicable.
+
+The Validation workflow runs on pushes to `develop` and `main` and by manual dispatch. Select **Run validation without restoring a Rust cache** for a cold run. For a comparable warm run, use the same ref and revision with that option off. Record the cache restore log, exact-hit status, and job and workflow durations for each native runner. Trusted pushes to `develop` populate the cache. Every run executes the applicable checks. To collect full Criterion measurements, explicitly enable **Run full Criterion measurements and upload the report**. Reports are available for 14 days and validation failure diagnostics for 7 days.
+
+Dependabot proposes weekly updates to Cargo and GitHub Actions dependencies. Review the proposal and apply accepted changes through an authorized Pouch ticket and the standard PR gates. Reference the proposal and close it after recording its disposition. See the [dependency update procedure](docs/standards/STD-0018-ci-cd-standard.md#dependency-updates).
+
 ### Database infrastructure tests
 
 Use the [database testing guide](.docker/README.md) to start, inspect, test, and clean up the disposable PostgreSQL, MySQL, and SQLite environments. Run the smoke with `cargo xtask db-smoke` and the lifecycle suite with `cargo xtask db-test`.
