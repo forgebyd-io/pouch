@@ -6,7 +6,7 @@
 | Supersedes    | None       |
 | Superseded By | None       |
 | Created At    | 2026-12-24 |
-| Updated At    | 2026-12-29 |
+| Updated At    | 2026-12-30 |
 
 ## Overview
 
@@ -49,7 +49,7 @@ Establish the product requirements, ecosystem architecture, engineering standard
 | M03 | [Engineering Standards](#m03-engineering-standards)   | M02                               | Completed |
 | M04 | [Cargo Workspace Setup](#m04-cargo-workspace-setup)   | M02, M03                          | Completed |
 | M05 | [Development Tooling](#m05-development-tooling)       | M04                               | Completed   |
-| M06 | [Testing Infrastructure](#m06-testing-infrastructure) | M04, M05                          | Pending |
+| M06 | [Testing Infrastructure](#m06-testing-infrastructure) | M04, M05                          | In Progress |
 | M07 | [CI/CD Infrastructure](#m07-cicd-infrastructure)      | M05, M06                          | Pending |
 | M08 | [Foundation Validation](#m08-foundation-validation)   | M01, M02, M03, M04, M05, M06, M07 | Pending |
 
@@ -226,7 +226,8 @@ Make integration tests and benchmark runs reproducible and isolated.
 
 #### Issues
 
-Pending creation through `plan`.
+- [POUCH-00015 — Establish Database Testing Infrastructure](https://github.com/forgebyd-io/pouch/issues/15)
+- [POUCH-00016 — Establish Benchmarking Infrastructure](https://github.com/forgebyd-io/pouch/issues/16)
 
 ### M07: CI/CD Infrastructure
 
