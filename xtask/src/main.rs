@@ -22,7 +22,7 @@ enum Action {
     RunDirectory(fn(&Path) -> GateResult),
 }
 
-const COMMANDS: [Command; 10] = [
+const COMMANDS: [Command; 11] = [
     Command {
         name: "fmt",
         description: "Check workspace formatting",
@@ -57,6 +57,11 @@ const COMMANDS: [Command; 10] = [
         name: "ci",
         description: "Run all six workspace quality gates",
         action: Action::NoArgs(commands::ci::run),
+    },
+    Command {
+        name: "bench",
+        description: "Run the benchmark infrastructure smoke workload",
+        action: Action::NoArgs(commands::bench::run),
     },
     Command {
         name: "db-smoke",
@@ -170,6 +175,22 @@ mod tests {
 
     fn arguments(values: &[&str]) -> Vec<OsString> {
         values.iter().map(OsString::from).collect()
+    }
+
+    #[test]
+    fn benchmark_command_routing() {
+        assert!(matches!(
+            route(&arguments(&["bench"])),
+            Ok(Invocation::Run(_))
+        ));
+        assert!(matches!(
+            route(&arguments(&["bench", "--help"])),
+            Ok(Invocation::CommandHelp(command)) if command.name == "bench"
+        ));
+        assert!(matches!(
+            route(&arguments(&["bench", "unexpected"])),
+            Err(error) if error.contains("unexpected argument")
+        ));
     }
 
     #[test]
