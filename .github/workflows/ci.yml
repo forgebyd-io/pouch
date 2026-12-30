@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+cache-mode: read
+
+concurrency:
+  group: ci-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  inspect:
+    name: PR scope and DCO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.inspect.outputs.scope }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify PR revision, scope, and sign-offs
+        id: inspect
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 .github/scripts/inspect-pr.py 2>&1 | tee "$RUNNER_TEMP/pouch-pr-inspection.txt"
+        shell: bash
+      - name: Test PR inspection
+        id: inspection-tests
+        run: python3 .github/scripts/test-inspect-pr.py 2>&1 | tee "$RUNNER_TEMP/pouch-pr-inspection-tests.txt"
+        shell: bash
+      - name: Retain inspection failure diagnostics
+        if: ${{ failure() && (steps.inspect.outcome == 'failure' || steps.inspection-tests.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-inspection-failure-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/pouch-pr-inspection.txt
+            ${{ runner.temp }}/pouch-pr-inspection-tests.txt
+          retention-days: 7
+
+  validate:
+    name: Pre-integration validation
+    needs: inspect
+    uses: ./.github/workflows/validation.yml
+    with:
+      full: ${{ needs.inspect.outputs.scope != 'docs' }}
+
+  gate:
+    name: CI Gate
+    needs: [inspect, validate]
+    if: ${{ always() }}
+    permissions: {}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Reject cancellation
+        if: ${{ cancelled() }}
+        run: exit 1
+      - name: Require all applicable results
+        env:
+          INSPECT: ${{ needs.inspect.result }}
+          SCOPE: ${{ needs.inspect.outputs.scope }}
+          VALIDATE: ${{ needs.validate.result }}
+        run: |
+          if [[ "$INSPECT" == success && "$VALIDATE" == success &&
+                ( "$SCOPE" == full || "$SCOPE" == docs ) ]]; then
+            exit 0
+          fi
+          printf 'CI Gate failed (inspection=%s, scope=%s, validation=%s)\n' \
+            "$INSPECT" "$SCOPE" "$VALIDATE" >&2
+          exit 1
