@@ -43,4 +43,4 @@ Preserve accepted decision history. Record material changes in a superseding ADR
 | ADR-0022 | [Workspace and Versioning Strategy](ADR-0022-workspace-and-versioning-strategy.md) | Accepted | 2026-12-29 |
 | ADR-0023 | [Testing Infrastructure Strategy](ADR-0023-testing-infrastructure-strategy.md) | Accepted | 2026-12-26 |
 | ADR-0024 | [CI/CD Strategy](ADR-0024-ci-cd-strategy.md) | Accepted | 2026-12-29 |
-| ADR-0025 | [macOS ARM64 Validation](ADR-0025-macos-arm64-validation.md) | Proposed | 2026-12-31 |
+| ADR-0025 | [macOS ARM64 Validation](ADR-0025-macos-arm64-validation.md) | Accepted | 2026-12-31 |
