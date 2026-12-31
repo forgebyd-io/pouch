@@ -7,6 +7,7 @@ Run `cargo xtask` commands from the repository root on Linux, WSL, native Window
 | `cargo xtask fmt` | Check every member with Rustfmt using `rustfmt.toml`. Formatting checks leave source files intact. |
 | `cargo xtask lint` | Run Clippy for all workspace targets with the shared lint levels and `clippy.toml`. |
 | `cargo xtask check` | Check all targets for the workspace and each member separately on Rust 1.101.0 and 1.85.0 using the lockfile. |
+| `cargo xtask platform check macos-arm64` | Check the Apple Silicon workspace and individual packages with both Rust pins, run Clippy, build and link tests, and build benchmarks without executing them. Requires Xcode and the `aarch64-apple-darwin` standard libraries for both pins. |
 | `cargo xtask test` | Run the workspace's unit and integration tests and other test targets using the lockfile. |
 | `cargo xtask doc` | Build workspace rustdoc with shared link lints and run library doctests using the lockfile. |
 | `cargo xtask audit` | Run cargo-deny online on the locked graph using `deny.toml`, including advisories, licenses, bans, and sources. |
