@@ -251,6 +251,8 @@ Enforce the approved quality and contribution gates on GitHub.
 - [POUCH-00017 — Establish CI/CD Infrastructure](https://github.com/forgebyd-io/pouch/issues/17)
 - [POUCH-00018 — Enforce Repository Quality Gates](https://github.com/forgebyd-io/pouch/issues/18)
 - [POUCH-00041 — Revise macOS ARM64 Validation Policy](https://github.com/forgebyd-io/pouch/issues/41), integrated in [PR #42](https://github.com/forgebyd-io/pouch/pull/42).
+- [POUCH-00043 — Verify and populate the native macOS ARM64 CI cache](https://github.com/forgebyd-io/pouch/issues/43). This M07 maintenance follow-up does not block POUCH-00017 closeout.
+- [POUCH-00044 — Record the M07 ARM64 cache follow-up](https://github.com/forgebyd-io/pouch/issues/44), integrated in [PR #45](https://github.com/forgebyd-io/pouch/pull/45).
 
 ### M08: Foundation Validation
 

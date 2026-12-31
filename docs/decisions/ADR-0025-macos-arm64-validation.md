@@ -37,7 +37,7 @@ The Intel job can build and link Apple Silicon targets using its Xcode toolchain
 
 ## Consequences
 
-Required Apple Silicon jobs still depend on GitHub-hosted runner availability. Provisioning, execution or validation failures in a required job block integration. The cache comparison for the native Apple Silicon runner remains open under POUCH-00017. ADR-0024 continues to govern centralized CI validation and rollout.
+Required Apple Silicon jobs still depend on GitHub-hosted runner availability. Provisioning, execution or validation failures in a required job block integration. The deferred native Apple Silicon cold/warm cache comparison and trusted manual cache population are tracked in [POUCH-00043](https://github.com/forgebyd-io/pouch/issues/43). ADR-0024 continues to govern centralized CI validation and rollout.
 
 ## References
 
