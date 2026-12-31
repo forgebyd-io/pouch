@@ -6,7 +6,7 @@
 | Supersedes | None |
 | Superseded By | None |
 | Created At | 2026-12-29 |
-| Updated At | 2026-12-29 |
+| Updated At | 2026-12-31 |
 
 ## Overview
 
@@ -48,6 +48,12 @@ A workspace quality gate verifies a property of the candidate contents through `
 - Authors and reviewers MUST record the applicable evidence beyond automated coverage. This includes Red–Green–Refactor and risk-based coverage under STD-0015, API and error contracts under [STD-0008](STD-0008-public-api-standard.md) and [STD-0009](STD-0009-error-handling-standard.md), security and unsafe-code review under STD-0013 and STD-0014, performance evidence under [STD-0016](STD-0016-performance-standard.md), project documentation conformance under [the documentation conventions](../README.md#convention), and versioning and changelog evidence under [STD-0017](STD-0017-versioning-and-changelog-standard.md). Missing mandatory evidence blocks integration under its governing standard.
 - Validation of PR code MUST use minimum token permissions and disposable test resources. Keep production data, publication secrets and write-capable credentials outside PR validation jobs. Keep privileged reporting or integration tasks isolated from PR code and its writable resources. Verify workflow permissions, triggers, checkout credential handling and action provenance during review.
 
+### CI platform coverage
+
+- Full pull-request and routine branch validation MUST run natively on Linux x64, Windows x64, and Intel macOS. The Intel macOS job MUST also check the locked Apple Silicon workspace and its packages on the development pin and MSRV, run Clippy against `aarch64-apple-darwin`, compile and link tests, and compile benchmarks without executing the target artifacts. Record this evidence as cross-validation. Linux-only workspace validation may be used for conclusively prose-only development PRs.
+- Native Apple Silicon validation MUST pass on the exact candidate for stable release PRs and for changes affecting unsafe Rust, SQLite FFI, native database drivers, architecture-specific behavior, memory layout or alignment, atomics, platform I/O, native dependencies, and relevant shared infrastructure. Unknown or ambiguous change scope requires native validation. PR inspection MUST use the trusted target branch inspector or the protected `develop` inspector while bootstrapping the stable route. Candidate tests MUST remain separate from authoritative classification. Stable branch push validation includes native Apple Silicon.
+- Routine `develop` push validation and positively classified portable PRs MAY omit native Apple Silicon. A manual native run reports its actual execution result. Optional runner provisioning MUST stay outside the required PR gate. A required native or cross check that fails, is skipped, is cancelled, or has missing or stale evidence MUST block integration.
+
 ### Dependency updates
 
 - Maintainers MUST perform and record a dependency audit at least weekly once the workspace has dependencies, on relevant advisory notifications, and before integration of applicable dependency changes. Verify current advisory and licensing evidence for affected resolved configurations. Cover native, vendored and other inputs outside the automated audit with the upstream and license evidence required by STD-0012. Apply only the temporary vulnerability exceptions allowed by that standard.
@@ -78,6 +84,7 @@ Only exceptions defined by the governing standards apply. Document their authori
 ## References
 
 - [ADR-0024 CI/CD Strategy](../decisions/ADR-0024-ci-cd-strategy.md), governing decision.
+- [ADR-0025 macOS ARM64 Validation](../decisions/ADR-0025-macos-arm64-validation.md), platform validation policy.
 - [POUCH-00011](https://github.com/forgebyd-io/pouch/issues/11), planning and implementation.
 - [M05 Development Tooling](../roadmaps/ROADMAP-0001-project-foundation.md#m05-development-tooling), [M06 Testing Infrastructure](../roadmaps/ROADMAP-0001-project-foundation.md#m06-testing-infrastructure), and [M07 CI/CD Infrastructure](../roadmaps/ROADMAP-0001-project-foundation.md#m07-cicd-infrastructure).
 - [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use) and [GitHub status checks](https://docs.github.com/en/pull-requests/reference/status-checks).
