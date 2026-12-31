@@ -13,12 +13,20 @@ on:
         description: Run full Criterion measurements and upload the report
         type: boolean
         default: false
+      native-arm64:
+        description: Also run native macOS ARM64 workspace validation
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       full:
-        description: Run all native runners and the Linux database suites
+        description: Run full workspace validation and the Linux database suites
         type: boolean
         required: true
+      native-arm64-only:
+        description: Run only the required native macOS ARM64 PR job
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,8 +42,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: ${{ fromJSON((github.event_name != 'pull_request' || inputs.full)
+        runner: ${{ fromJSON(inputs.native-arm64-only
+          && '["macos-15"]'
+          || (inputs.native-arm64 || github.ref == 'refs/heads/main')
           && '["ubuntu-24.04", "windows-2025", "macos-15-intel", "macos-15"]'
+          || (github.event_name != 'pull_request' || inputs.full)
+          && '["ubuntu-24.04", "windows-2025", "macos-15-intel"]'
           || '["ubuntu-24.04"]') }}
     defaults:
       run:
@@ -60,13 +72,18 @@ jobs:
           rustc --version --verbose
           rustup toolchain install 1.85.0 --profile minimal --no-self-update
           rustc +1.85.0 --version --verbose
+      - name: Install macOS ARM64 Rust targets
+        if: ${{ matrix.runner == 'macos-15-intel' }}
+        run: |
+          rustup target add aarch64-apple-darwin
+          rustup target add aarch64-apple-darwin --toolchain 1.85.0
       - name: Restore Rust cache
         id: rust-cache
         if: ${{ !inputs.cold-cache }}
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: pouch-validation
-          key: ${{ matrix.runner }}-msrv-1.85.0-deny-0.21.0
+          key: ${{ matrix.runner }}-msrv-1.85.0-deny-0.21.0${{ matrix.runner == 'macos-15-intel' && '-arm64-cross' || '' }}
           save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
       - name: Install pinned audit tool
         id: audit-tool
@@ -76,6 +93,16 @@ jobs:
       - name: Run workspace quality gates and benchmark smoke
         id: quality
         run: cargo xtask ci
+      - name: Cross-validate macOS ARM64 on Intel
+        id: cross-arm64
+        if: ${{ matrix.runner == 'macos-15-intel' }}
+        run: |
+          SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+          test -d "$SDKROOT"
+          export SDKROOT
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
+          cargo xtask platform check macos-arm64
       - name: Run database smoke and lifecycle suites
         id: database
         if: ${{ runner.os == 'Linux' && (github.event_name != 'pull_request' || inputs.full) }}
@@ -89,10 +116,15 @@ jobs:
         if: ${{ always() }}
         env:
           QUALITY: ${{ steps.quality.outcome }}
+          CROSS_ARM64: ${{ steps.cross-arm64.outcome }}
+          REQUIRE_CROSS_ARM64: ${{ matrix.runner == 'macos-15-intel' }}
           DATABASE: ${{ steps.database.outcome }}
           REQUIRE_DATABASE: ${{ runner.os == 'Linux' && (github.event_name != 'pull_request' || inputs.full) }}
         run: |
           test "$QUALITY" = success
+          if [[ "$REQUIRE_CROSS_ARM64" == true ]]; then
+            test "$CROSS_ARM64" = success
+          fi
           if [[ "$REQUIRE_DATABASE" == true ]]; then
             test "$DATABASE" = success
           fi
@@ -105,12 +137,14 @@ jobs:
           TOOLCHAINS: ${{ steps.toolchains.outcome }}
           AUDIT_TOOL: ${{ steps.audit-tool.outcome }}
           QUALITY: ${{ steps.quality.outcome }}
+          CROSS_ARM64: ${{ steps.cross-arm64.outcome }}
           DATABASE: ${{ steps.database.outcome }}
         run: |
           printf '%s\n' "Revision: $GITHUB_SHA" "Runner: $RUNNER_LABEL" \
             "Rust cache step: $CACHE_STEP (exact hit: ${CACHE_HIT:-unreported})" \
             "Toolchains: $TOOLCHAINS" "Audit tool: $AUDIT_TOOL" \
-            "Workspace: $QUALITY" "Database: $DATABASE" > "$RUNNER_TEMP/pouch-validation.txt"
+            "Workspace: $QUALITY" "Database: $DATABASE" \
+            "macOS ARM64 cross-validation (no execution): $CROSS_ARM64" > "$RUNNER_TEMP/pouch-validation.txt"
           cat "$RUNNER_TEMP/pouch-validation.txt" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain failure diagnostics
         if: ${{ failure() }}

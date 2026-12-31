@@ -20,9 +20,10 @@ struct Command {
 enum Action {
     NoArgs(fn() -> GateResult),
     RunDirectory(fn(&Path) -> GateResult),
+    Platform,
 }
 
-const COMMANDS: [Command; 11] = [
+const COMMANDS: [Command; 12] = [
     Command {
         name: "fmt",
         description: "Check workspace formatting",
@@ -37,6 +38,11 @@ const COMMANDS: [Command; 11] = [
         name: "check",
         description: "Check compilation on the development pin and MSRV",
         action: Action::NoArgs(commands::check::run),
+    },
+    Command {
+        name: "platform",
+        description: "Cross-check, lint, and build Apple Silicon tests and benchmarks",
+        action: Action::Platform,
     },
     Command {
         name: "test",
@@ -107,6 +113,20 @@ fn route(args: &[OsString]) -> Result<Invocation<'_>, String> {
             Ok(Invocation::Cleanup(*run, Path::new(directory)))
         }
         (Action::RunDirectory(_), []) => Err("db-cleanup requires a run directory".into()),
+        (Action::Platform, [operation, target])
+            if operation == "check" && target == "macos-arm64" =>
+        {
+            Ok(Invocation::Run(commands::platform::macos_arm64::run))
+        }
+        (Action::Platform, [operation, help]) if operation == "check" && is_help(help) => {
+            Ok(Invocation::CommandHelp(command))
+        }
+        (Action::Platform, [operation, target, help])
+            if operation == "check" && target == "macos-arm64" && is_help(help) =>
+        {
+            Ok(Invocation::CommandHelp(command))
+        }
+        (Action::Platform, _) => Err("expected platform check macos-arm64".into()),
         (_, [option, ..]) => Err(format!(
             "unexpected argument {option:?} for {}",
             command.name
@@ -132,10 +152,10 @@ fn main() -> ExitCode {
             return ExitCode::SUCCESS;
         }
         Ok(Invocation::CommandHelp(command)) => {
-            let argument = if matches!(command.action, Action::RunDirectory(_)) {
-                " <RUN_DIRECTORY>"
-            } else {
-                ""
+            let argument = match command.action {
+                Action::RunDirectory(_) => " <RUN_DIRECTORY>",
+                Action::Platform => " check macos-arm64",
+                Action::NoArgs(_) => "",
             };
             println!(
                 "Usage: cargo xtask {}{argument}\n\n{}",
@@ -191,6 +211,33 @@ mod tests {
             route(&arguments(&["bench", "unexpected"])),
             Err(error) if error.contains("unexpected argument")
         ));
+    }
+
+    #[test]
+    fn platform_command_routing() {
+        assert!(matches!(
+            route(&arguments(&["platform", "check", "macos-arm64"])),
+            Ok(Invocation::Run(_))
+        ));
+        for args in [
+            &["platform", "--help"][..],
+            &["platform", "check", "--help"][..],
+            &["platform", "check", "macos-arm64", "--help"][..],
+        ] {
+            assert!(matches!(
+                route(&arguments(args)),
+                Ok(Invocation::CommandHelp(command)) if command.name == "platform"
+            ));
+        }
+        for args in [
+            &["platform"][..],
+            &["platform", "check"][..],
+            &["platform", "check", "linux-arm64"][..],
+            &["platform", "test", "macos-arm64"][..],
+            &["platform", "check", "macos-arm64", "extra"][..],
+        ] {
+            assert!(route(&arguments(args)).is_err());
+        }
     }
 
     #[test]

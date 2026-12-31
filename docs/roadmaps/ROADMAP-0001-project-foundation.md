@@ -6,7 +6,7 @@
 | Supersedes    | None       |
 | Superseded By | None       |
 | Created At    | 2026-12-24 |
-| Updated At    | 2026-12-30 |
+| Updated At    | 2026-12-31 |
 
 ## Overview
 
@@ -250,6 +250,7 @@ Enforce the approved quality and contribution gates on GitHub.
 
 - [POUCH-00017 — Establish CI/CD Infrastructure](https://github.com/forgebyd-io/pouch/issues/17)
 - [POUCH-00018 — Enforce Repository Quality Gates](https://github.com/forgebyd-io/pouch/issues/18)
+- [POUCH-00041 — Revise macOS ARM64 Validation Policy](https://github.com/forgebyd-io/pouch/issues/41), integrated in [PR #42](https://github.com/forgebyd-io/pouch/pull/42).
 
 ### M08: Foundation Validation
 

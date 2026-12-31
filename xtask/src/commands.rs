@@ -6,6 +6,7 @@ pub(crate) mod db;
 pub(crate) mod doc;
 pub(crate) mod fmt;
 pub(crate) mod lint;
+pub(crate) mod platform;
 pub(crate) mod test;
 
 use std::process::{Command, ExitCode, ExitStatus};
