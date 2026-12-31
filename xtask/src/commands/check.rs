@@ -24,17 +24,29 @@ const PACKAGES: [&str; 17] = [
 ];
 
 pub(crate) fn run() -> GateResult {
+    run_with_target(&[])
+}
+
+pub(super) fn run_with_target(target: &[&str]) -> GateResult {
     for toolchain in [DEVELOPMENT_TOOLCHAIN, MSRV] {
         cargo_on(
             "check",
             toolchain,
-            &["check", "--locked", "--workspace", "--all-targets"],
+            &[
+                &["check", "--locked", "--workspace", "--all-targets"],
+                target,
+            ]
+            .concat(),
         )?;
         for package in PACKAGES {
             cargo_on(
                 "check",
                 toolchain,
-                &["check", "--locked", "-p", package, "--all-targets"],
+                &[
+                    &["check", "--locked", "-p", package, "--all-targets"],
+                    target,
+                ]
+                .concat(),
             )?;
         }
     }
