@@ -15,7 +15,7 @@ publish = false
 workspace = true
 
 [dependencies]
-getrandom = "0.2.17"
+getrandom = "0.4.4"
 signal-hook = { version = "0.4.7", default-features = false }
 
 [target.'cfg(unix)'.dependencies]
