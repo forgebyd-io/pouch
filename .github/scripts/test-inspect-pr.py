@@ -19,6 +19,9 @@ OVERLAPPING_COMMENTS = """pub fn alignment() -> u32 {
 
 
 class InspectPullRequest(unittest.TestCase):
+    def test_temporary_stable_gate_negative_control(self):
+        self.fail("intentional POUCH-00018 stable CI negative control")
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
