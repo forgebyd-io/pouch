@@ -7,3 +7,5 @@
 //! ```
 //! use pouch_mock as _;
 //! ```
+
+fn _ruleset_fixture() -> bool        {true}
