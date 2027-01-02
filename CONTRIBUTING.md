@@ -52,6 +52,32 @@ The Validation workflow runs on pushes to `develop` and `main` and by manual dis
 
 Dependabot proposes weekly updates to Cargo and GitHub Actions dependencies. Review the proposal and apply accepted changes through an authorized Pouch ticket and the standard PR gates. Reference the proposal and close it after recording its disposition. See the [dependency update procedure](docs/standards/STD-0018-ci-cd-standard.md#dependency-updates).
 
+### Protected branch integration
+
+Both protected branches use three repository rulesets, each scoped to the exact branch ref.
+
+| Layer | `develop` | `main` | Enforcement |
+| --- | --- | --- | --- |
+| Branch protection | [30406225](https://github.com/forgebyd-io/pouch/rules/30406225) | [30406187](https://github.com/forgebyd-io/pouch/rules/30406187) | Required PR, resolved conversations, stale approval dismissal, merge commits only, and rejection of force pushes and deletion. Empty bypass list. |
+| Required CI | [30960219](https://github.com/forgebyd-io/pouch/rules/30960219) | [30960222](https://github.com/forgebyd-io/pouch/rules/30960222) | Up-to-date branch and successful `CI Gate` from GitHub Actions App `15368`. Empty bypass list. |
+| Restrict updates | [31039663](https://github.com/forgebyd-io/pouch/rules/31039663) | [31069299](https://github.com/forgebyd-io/pouch/rules/31069299) | The sole bypass is PR-only for the named integration actor `iptdwipayana`. It applies only to this layer. |
+
+Check that the required result comes from the intended CI workflow for the actual base, head, and GitHub test merge candidate. The App binding identifies the publisher. Verify the workflow and applicable job results as part of preflight and require actual success, including when GitHub can count a skipped result toward a required check. See the [CI/CD standard](docs/standards/STD-0018-ci-cd-standard.md#dco-and-protected-branches).
+
+The [pull request standard](docs/standards/STD-0005-pull-request-convention.md) governs both author paths. Require an independent final verdict on the exact reviewed revision and explicit owner authorization in both cases. For a contributor-authored PR, also verify eligible non-author GitHub approval on that revision. Serialize integration, submit the reviewed head SHA and custom merge metadata with a GitHub REST PR merge request, and verify the destination, ordered parents, tree, metadata, and genuine DCO sign-off after the merge.
+
+#### Stable release ancestry
+
+Open stable release PRs from `develop` to `main`. Before approval, check the current tips and candidate. When `develop` needs to incorporate an earlier stable merge, use a separately authorized ticket branch from the current `develop` tip. Merge the exact `main` tip into that topic branch in an atomic DCO-signed `merge(repository)` commit. Verify both parents and the intended tree. Resolve conflicts on the topic branch and repeat review and validation for the resolved revision.
+
+Integrate the synchronization PR into `develop` under STD-0005. Verify that the reviewed stable tip is then an ancestor of the resulting `develop`. Re-evaluate the base and head for the separate promotion PR and obtain its own approvals and stable-route validation. The [zero-file synchronization trial](https://github.com/forgebyd-io/pouch-ruleset-probe-20261231080312/pull/6) and [subsequent strict promotion trial](https://github.com/iptdwipayana/pouch-layered-contributor-probe-20270101112630/pull/18) record the verified path.
+
+#### Enforcement and rollback evidence
+
+The [isolated acceptance matrix](https://github.com/forgebyd-io/pouch/issues/18#issuecomment-8283680559) covers direct and PR-equivalent pushes, force pushes, deletion, merge methods, CI publisher, missing or failed checks, mandatory job skips and cancellations, and both approval paths. The [develop activation record](https://github.com/forgebyd-io/pouch/issues/18#issuecomment-8284080410) and [main activation record](https://github.com/forgebyd-io/pouch/issues/18#issuecomment-8296586200) record live failed-CI controls on current candidates, independent verdicts, and cleanup. The main record also covers passing stable-route CI.
+
+If rollout verification finds a discrepancy, pause integration and retain the rule, check, candidate, and branch-tip evidence. Follow the authorized rollback for the affected branch. Disable its Restrict updates layer first, then its strict CI layer, and verify the saved baseline rules, the other branch's effective rules, and both branch tips. Removing Restrict updates restores the previously observed PR-equivalent direct-push boundary. Resume integration only after reconciliation and owner authorization. The [production rollback record](https://github.com/forgebyd-io/pouch/issues/18#issuecomment-8283818366) shows that sequence.
+
 ### Database infrastructure tests
 
 Use the [database testing guide](.docker/README.md) to start, inspect, test, and clean up the disposable PostgreSQL, MySQL, and SQLite environments. Run the smoke with `cargo xtask db-smoke` and the lifecycle suite with `cargo xtask db-test`.
